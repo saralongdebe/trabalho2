@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title><%= produto.nome %> - Supermercado</title>
+    <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+    <header class="site-header">
+        <div class="logo">Supermercado Dia a Dia</div>
+        <nav class="site-nav">
+            <a href="/">Home</a>
+            <a href="/produtos">Produtos</a>
+            <a href="/admin">Admin</a>
+        </nav>
+    </header>
+
+    <main class="produto-detalhe">
+        <div>
+            <% if (produto.imagem) { %>
+                <img src="/uploads/<%= produto.imagem %>" alt="<%= produto.nome %>">
+            <% } else { %>
+                <img src="/css/placeholder.png" alt="sem imagem">
+            <% } %>
+        </div>
+        <div class="produto-info">
+            <h1><%= produto.nome %></h1>
+            <div class="categoria">Categoria: <%= produto.categoria %></div>
+            <p><strong>Preço:</strong> R$ <%= (produto.preco || 0).toFixed(2) %></p>
+            <p><strong>Quantidade em estoque:</strong> <%= produto.qtdproduto %></p>
+            <p><strong>Validade:</strong> <%= produto.validade ? new Date(produto.validade).toLocaleDateString() : 'N/A' %></p>
+            <hr />
+            <p><%= produto.descricao %></p>
+            <div class="opcoes">
+                <a class="botao" href="/produtos">Voltar</a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Home - Supermercado</title>
+    <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+    <header class="site-header">
+        <div class="logo">Supermercado Dia a Dia</div>
+        <nav class="site-nav">
+            <a href="/">Home</a>
+            <a href="/produtos">Produtos</a>
+            <a href="/admin">Admin</a>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Ofertas e novidades</h1>
+        <p>Encontre produtos frescos e ofertas do dia.</p>
+
+        <section class="product-grid">
+            <% if (produtos && produtos.length) { %>
+                <% produtos.forEach(function(p){ %>
+                    <article class="product-card">
+                        <a href="/produtos/<%= p._id %>">
+                            <% if (p.imagem) { %>
+                                <img src="/uploads/<%= p.imagem %>" alt="<%= p.nome %>">
+                            <% } else { %>
+                                <img src="/css/placeholder.png" alt="sem imagem">
+                            <% } %>
+                        </a>
+                        <div class="categoria"><%= p.categoria %></div>
+                        <h3><a href="/produtos/<%= p._id %>"><%= p.nome %></a></h3>
+                        <p class="price">R$ <%= (p.preco || 0).toFixed(2) %></p>
+                        <div class="product-actions">
+                            <a class="botao" href="/produtos/<%= p._id %>">Ver</a>
+                            <span><%= p.qtdproduto %> un.</span>
+                        </div>
+                    </article>
+                <% }) %>
+            <% } else { %>
+                <p>Nenhum produto encontrado.</p>
+            <% } %>
+        </section>
+    </main>
+</body>
+</html>
