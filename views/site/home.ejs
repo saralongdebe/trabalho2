@@ -12,6 +12,7 @@
         <nav class="site-nav">
             <a href="/">Home</a>
             <a href="/produtos">Produtos</a>
+            <a href="/carrinho" style="background: #27ae60; padding: 8px 15px; border-radius: 4px; color: white;">🛒 Carrinho</a>
             <a href="/admin">Admin</a>
         </nav>
     </header>
@@ -35,8 +36,10 @@
                         <h3><a href="/produtos/<%= p._id %>"><%= p.nome %></a></h3>
                         <p class="price">R$ <%= (p.preco || 0).toFixed(2) %></p>
                         <div class="product-actions">
-                            <a class="botao" href="/produtos/<%= p._id %>">Ver</a>
-                            <span><%= p.qtdproduto %> un.</span>
+                            <a class="botao" href="/produtos/<%= p._id %>">Ver Detalhes</a>
+                            <button class="botao" onclick="adicionarAoCarrinho('<%= p._id %>')" style="background: #27ae60;">
+                                🛒 Carrinho
+                            </button>
                         </div>
                     </article>
                 <% }) %>
@@ -45,5 +48,24 @@
             <% } %>
         </section>
     </main>
+
+    <script>
+        function adicionarAoCarrinho(produtoId) {
+            fetch(`/carrinho/adicionar/${produtoId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ quantidade: 1 })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.sucesso) {
+                    alert('✅ Produto adicionado ao carrinho!');
+                }
+            })
+            .catch(err => console.error('Erro:', err));
+        }
+    </script>
 </body>
 </html>
