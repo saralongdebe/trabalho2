@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pedido Confirmado - Supermercado</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <style>
+        .confirmacao-container {
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .confirmacao-header {
+            text-align: center;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .confirmacao-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+            animation: bounce 0.6s ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .confirmacao-header h1 {
+            font-size: 28px;
+            margin: 15px 0;
+        }
+
+        .confirmacao-header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .pedido-info {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .pedido-info h2 {
+            color: #333;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #28a745;
+            padding-bottom: 10px;
+        }
+
+        .info-linha {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .info-linha:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #666;
+        }
+
+        .info-valor {
+            color: #333;
+        }
+
+        .pedido-numero {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 4px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .pedido-numero-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .pedido-numero-valor {
+            font-size: 24px;
+            font-weight: bold;
+            color: #28a745;
+            font-family: monospace;
+        }
+
+        .itens-pedido {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .itens-pedido h2 {
+            color: #333;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #28a745;
+            padding-bottom: 10px;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .item:last-child {
+            border-bottom: none;
+        }
+
+        .item-nome {
+            flex: 1;
+        }
+
+        .item-valor {
+            text-align: right;
+            min-width: 100px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .status-pendente {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-confirmado {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-aprovado {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .total-pedido {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-top: 15px;
+        }
+
+        .proximos-passos {
+            background: #e7f3ff;
+            border-left: 4px solid #007bff;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        .proximos-passos h3 {
+            color: #004085;
+            margin-top: 0;
+        }
+
+        .proximos-passos ol {
+            color: #004085;
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .proximos-passos li {
+            margin: 8px 0;
+        }
+
+        .botoes-acao {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-primario {
+            flex: 1;
+            padding: 15px;
+            background: #28a745;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            text-align: center;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primario:hover {
+            background: #218838;
+        }
+
+        .btn-secundario {
+            flex: 1;
+            padding: 15px;
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .btn-secundario:hover {
+            background: #0056b3;
+        }
+
+        .email-confirmacao {
+            background: #f0f0f0;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #666;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .metodo-pagamento {
+            background: #fff9e6;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        .metodo-pagamento h3 {
+            color: #856404;
+            margin-top: 0;
+        }
+
+        .metodo-pagamento-info {
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="logo">Supermercado Dia a Dia</div>
+        <nav class="site-nav">
+            <a href="/">Home</a>
+            <a href="/produtos">Produtos</a>
+            <a href="/admin">Admin</a>
+            <a href="/carrinho">🛒 Carrinho</a>
+        </nav>
+    </header>
+
+    <main class="confirmacao-container">
+        <div class="confirmacao-header">
+            <div class="confirmacao-icon">✓</div>
+            <h1>Pedido Confirmado!</h1>
+            <p>Seu pedido foi recebido com sucesso</p>
+        </div>
+
+        <div class="pedido-numero">
+            <div class="pedido-numero-label">Número do Pedido</div>
+            <div class="pedido-numero-valor"><%= pedido._id %></div>
+        </div>
+
+        <div class="pedido-info">
+            <h2>Dados do Pedido</h2>
+            
+            <div class="info-linha">
+                <span class="info-label">Data do Pedido:</span>
+                <span class="info-valor">
+                    <%= new Date(pedido.dataCriacao).toLocaleDateString('pt-BR', { 
+                        year: 'numeric', 
+                        month: '2-digit', 
+                        day: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    }) %>
+                </span>
+            </div>
+
+            <div class="info-linha">
+                <span class="info-label">Status:</span>
+                <span>
+                    <% if (pedido.status === 'confirmado') { %>
+                        <span class="status-badge status-confirmado">Confirmado</span>
+                    <% } else if (pedido.status === 'pendente') { %>
+                        <span class="status-badge status-pendente">Pendente</span>
+                    <% } %>
+                </span>
+            </div>
+
+            <div class="info-linha">
+                <span class="info-label">Método de Pagamento:</span>
+                <span class="info-valor">
+                    <% if (pedido.pagamento.metodo === 'cartao') { %>
+                        💳 Cartão de Crédito/Débito
+                    <% } else if (pedido.pagamento.metodo === 'pix') { %>
+                        📱 PIX
+                    <% } else if (pedido.pagamento.metodo === 'boleto') { %>
+                        📄 Boleto Bancário
+                    <% } %>
+                </span>
+            </div>
+        </div>
+
+        <div class="pedido-info">
+            <h2>Dados de Entrega</h2>
+            
+            <div class="info-linha">
+                <span class="info-label">Nome:</span>
+                <span class="info-valor"><%= pedido.cliente.nome %></span>
+            </div>
+
+            <div class="info-linha">
+                <span class="info-label">E-mail:</span>
+                <span class="info-valor"><%= pedido.cliente.email %></span>
+            </div>
+
+            <div class="info-linha">
+                <span class="info-label">Telefone:</span>
+                <span class="info-valor"><%= pedido.cliente.telefone || 'Não informado' %></span>
+            </div>
+
+            <div class="info-linha">
+                <span class="info-label">Endereço:</span>
+                <span class="info-valor"><%= pedido.cliente.endereco %></span>
+            </div>
+
+            <div class="info-linha">
+                <span class="info-label">Cidade/CEP:</span>
+                <span class="info-valor">
+                    <%= pedido.cliente.cidade %>, <%= pedido.cliente.cep %>
+                </span>
+            </div>
+        </div>
+
+        <div class="itens-pedido">
+            <h2>Itens do Pedido</h2>
+            
+            <% if (pedido.itens && pedido.itens.length > 0) { %>
+                <% pedido.itens.forEach(function(item) { %>
+                    <div class="item">
+                        <div class="item-nome">
+                            <%= item.nomeProduto %> x<%= item.quantidade %>
+                        </div>
+                        <div class="item-valor">
+                            R$ <%= (item.preco * item.quantidade).toFixed(2) %>
+                        </div>
+                    </div>
+                <% }) %>
+                
+                <div class="total-pedido">
+                    <span>TOTAL:</span>
+                    <span>R$ <%= pedido.total.toFixed(2) %></span>
+                </div>
+            <% } %>
+        </div>
+
+        <% if (pedido.pagamento.metodo !== 'cartao') { %>
+            <div class="metodo-pagamento">
+                <h3>⏳ Pendente de Processamento</h3>
+                <div class="metodo-pagamento-info">
+                    <% if (pedido.pagamento.metodo === 'pix') { %>
+                        Seu PIX foi registrado. Você receberá as instruções de pagamento no seu e-mail.
+                        Por favor, realize o pagamento em até 24 horas para confirmar seu pedido.
+                    <% } else if (pedido.pagamento.metodo === 'boleto') { %>
+                        Seu boleto está em processamento. Você receberá as instruções no seu e-mail.
+                        Boleto válido por 3 dias.
+                    <% } %>
+                </div>
+            </div>
+        <% } else { %>
+            <div class="proximos-passos">
+                <h3>✓ Pagamento Aprovado!</h3>
+                <p>Seu pedido foi confirmado e está sendo preparado.</p>
+            </div>
+        <% } %>
+
+        <div class="proximos-passos">
+            <h3>Próximos Passos:</h3>
+            <ol>
+                <% if (pedido.pagamento.metodo !== 'cartao') { %>
+                    <li>Realize o pagamento via <%= pedido.pagamento.metodo === 'pix' ? 'PIX' : 'Boleto' %></li>
+                    <li>Seu pedido será confirmado após o pagamento</li>
+                <% } else { %>
+                    <li>Seu pedido foi confirmado</li>
+                <% } %>
+                <li>Você acompanhará o preparo pela área de pedidos</li>
+                <li>Receberá aviso quando saír para entrega</li>
+                <li>Entrega em até 3 dias úteis</li>
+            </ol>
+        </div>
+
+        <div class="email-confirmacao">
+            📧 Um e-mail de confirmação foi enviado para <strong><%= pedido.cliente.email %></strong>
+        </div>
+
+        <div class="botoes-acao">
+            <a href="/" class="btn-secundario">← Voltar à Home</a>
+            <a href="/produtos" class="btn-primario">Continuar Comprando →</a>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Carrinho - Supermercado</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <style>
+        .carrinho-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .carrinho-vazio {
+            text-align: center;
+            padding: 40px;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+
+        .carrinho-vazio h2 {
+            color: #666;
+            margin: 20px 0;
+        }
+
+        .carrinho-vazio a {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 24px;
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+        }
+
+        .carrinho-itens {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .item-carrinho {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .item-carrinho:last-child {
+            border-bottom: none;
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-nome {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .item-preco {
+            color: #28a745;
+            font-size: 16px;
+        }
+
+        .item-quantidade {
+            text-align: center;
+            margin: 0 30px;
+        }
+
+        .item-subtotal {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            min-width: 100px;
+            text-align: right;
+        }
+
+        .btn-remover {
+            padding: 8px 16px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 20px;
+        }
+
+        .btn-remover:hover {
+            background: #c82333;
+        }
+
+        .carrinho-resumo {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .resumo-linha {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .resumo-total {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .btn-finalizarCompra {
+            width: 100%;
+            padding: 15px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .btn-finalizarCompra:hover {
+            background: #218838;
+        }
+
+        .btn-continuarComprando {
+            width: 100%;
+            padding: 12px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            text-decoration: none;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .btn-continuarComprando:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="logo">Supermercado Dia a Dia</div>
+        <nav class="site-nav">
+            <a href="/">Home</a>
+            <a href="/produtos">Produtos</a>
+            <a href="/admin">Admin</a>
+            <a href="/carrinho">🛒 Carrinho (<%= totalItens %>)</a>
+        </nav>
+    </header>
+
+    <main class="carrinho-container">
+        <h1>Carrinho de Compras</h1>
+
+        <% if (carrinho && carrinho.length > 0) { %>
+            <div class="carrinho-itens">
+                <% carrinho.forEach(function(item) { %>
+                    <div class="item-carrinho">
+                        <div class="item-info">
+                            <div class="item-nome"><%= item.nomeProduto %></div>
+                            <div class="item-preco">R$ <%= item.preco.toFixed(2) %></div>
+                        </div>
+                        <div class="item-quantidade">
+                            <strong><%= item.quantidade %>x</strong>
+                        </div>
+                        <div class="item-subtotal">
+                            R$ <%= item.subtotal.toFixed(2) %>
+                        </div>
+                        <button class="btn-remover" onclick="removerItem('<%= item.produtoId %>')">
+                            ✕ Remover
+                        </button>
+                    </div>
+                <% }) %>
+            </div>
+
+            <div class="carrinho-resumo">
+                <div class="resumo-linha">
+                    <span>Subtotal:</span>
+                    <span>R$ <%= total.toFixed(2) %></span>
+                </div>
+                <div class="resumo-linha">
+                    <span>Frete:</span>
+                    <span>R$ 0,00 (Grátis)</span>
+                </div>
+                <div class="resumo-total">
+                    <span>Total:</span>
+                    <span>R$ <%= total.toFixed(2) %></span>
+                </div>
+
+                <a href="/checkout" class="btn-finalizarCompra">
+                    Finalizar Compra
+                </a>
+                <a href="/produtos" class="btn-continuarComprando">
+                    ← Continuar Comprando
+                </a>
+            </div>
+        <% } else { %>
+            <div class="carrinho-vazio">
+                <h2>Seu carrinho está vazio</h2>
+                <p>Você não tem produtos no carrinho ainda.</p>
+                <a href="/produtos">Ir para Produtos</a>
+            </div>
+        <% } %>
+    </main>
+
+    <script>
+        function removerItem(produtoId) {
+            if (confirm('Deseja remover este produto?')) {
+                fetch(`/carrinho/remover/${produtoId}`, {
+                    method: 'POST'
+                })
+                .then(r => r.json())
+                .then(d => {
+                    if (d.sucesso) {
+                        location.reload();
+                    } else {
+                        alert('Erro ao remover: ' + d.erro);
+                    }
+                })
+                .catch(e => console.error(e));
+            }
+        }
+    </script>
+</body>
+</html>

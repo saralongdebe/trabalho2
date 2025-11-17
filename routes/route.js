@@ -26,8 +26,15 @@ import {
     siteListProdutos,
     siteProduto,
 
+    // rotas do carrinho
+    adicionarAoCarrinho,
+    verCarrinho,
+    removerDoCarrinho,
+    limparCarrinho,
+    abrirCheckout,
+    processarCheckout,
+    confirmacaoCompra
 
- 
 } from '../controllers/controller.js'
 // rotas públicas do site
 router.get('/', siteHome)
@@ -62,7 +69,13 @@ router.post('/admin/produto/lstproduto', filtrarproduto)
 
 router.get('/admin/produto/delproduto/:id', deletaproduto)
 
-
-
+// rotas do carrinho
+router.post('/carrinho/adicionar/:id', adicionarAoCarrinho)
+router.get('/carrinho', verCarrinho)
+router.post('/carrinho/remover/:id', removerDoCarrinho)
+router.post('/carrinho/limpar', limparCarrinho)
+router.get('/checkout', abrirCheckout)
+router.post('/checkout', processarCheckout)
+router.get('/confirmacao/:id', confirmacaoCompra)
 
 export default router

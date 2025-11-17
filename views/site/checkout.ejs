@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Checkout - Supermercado</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <style>
+        .checkout-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .checkout-form {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .checkout-form h2 {
+            color: #333;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.3);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .checkout-resumo {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            height: fit-content;
+        }
+
+        .resumo-titulo {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+
+        .resumo-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        .resumo-item-nome {
+            flex: 1;
+        }
+
+        .resumo-item-valor {
+            text-align: right;
+            font-weight: bold;
+        }
+
+        .resumo-total {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-top: 10px;
+            border-top: 2px solid #333;
+        }
+
+        .pagamento-opcoes {
+            margin: 20px 0;
+        }
+
+        .opcao-pagamento {
+            margin-bottom: 12px;
+        }
+
+        .opcao-pagamento input[type="radio"] {
+            width: auto;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .opcao-pagamento label {
+            display: inline-block;
+            margin-bottom: 0;
+            font-weight: normal;
+            cursor: pointer;
+        }
+
+        .btn-checkout {
+            width: 100%;
+            padding: 15px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .btn-checkout:hover {
+            background: #218838;
+        }
+
+        .btn-voltar {
+            width: 100%;
+            padding: 10px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            text-decoration: none;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .btn-voltar:hover {
+            background: #5a6268;
+        }
+
+        .mensagem-info {
+            background: #e7f3ff;
+            border-left: 4px solid #007bff;
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            color: #004085;
+        }
+
+        .campo-obrigatorio {
+            color: red;
+        }
+
+        @media (max-width: 768px) {
+            .checkout-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="logo">Supermercado Dia a Dia</div>
+        <nav class="site-nav">
+            <a href="/">Home</a>
+            <a href="/produtos">Produtos</a>
+            <a href="/admin">Admin</a>
+            <a href="/carrinho">🛒 Carrinho</a>
+        </nav>
+    </header>
+
+    <main class="checkout-container">
+        <div class="checkout-form">
+            <h2>Dados Pessoais</h2>
+
+            <div class="mensagem-info">
+                <strong>ℹ️ Preços Especiais:</strong><br>
+                Cartão: Pagamento instantâneo<br>
+                PIX: Aguardando confirmação<br>
+                Boleto: Válido por 3 dias
+            </div>
+
+            <form id="formCheckout">
+                <div class="form-group">
+                    <label>Nome Completo <span class="campo-obrigatorio">*</span></label>
+                    <input type="text" name="nome" required>
+                </div>
+
+                <div class="form-group">
+                    <label>E-mail <span class="campo-obrigatorio">*</span></label>
+                    <input type="email" name="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Telefone</label>
+                    <input type="tel" name="telefone" placeholder="(11) 9999-9999">
+                </div>
+
+                <h2 style="margin-top: 30px;">Endereço de Entrega</h2>
+
+                <div class="form-group">
+                    <label>Endereço <span class="campo-obrigatorio">*</span></label>
+                    <input type="text" name="endereco" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Cidade <span class="campo-obrigatorio">*</span></label>
+                        <input type="text" name="cidade" required>
+                    </div>
+                    <div class="form-group">
+                        <label>CEP <span class="campo-obrigatorio">*</span></label>
+                        <input type="text" name="cep" placeholder="00000-000" required>
+                    </div>
+                </div>
+
+                <h2 style="margin-top: 30px;">Forma de Pagamento</h2>
+
+                <div class="pagamento-opcoes">
+                    <div class="opcao-pagamento">
+                        <input type="radio" id="cartao" name="metodo" value="cartao" required>
+                        <label for="cartao">💳 Cartão de Crédito/Débito (Aprovado Imediatamente)</label>
+                    </div>
+
+                    <div class="opcao-pagamento">
+                        <input type="radio" id="pix" name="metodo" value="pix">
+                        <label for="pix">📱 PIX (Pendente)</label>
+                    </div>
+
+                    <div class="opcao-pagamento">
+                        <input type="radio" id="boleto" name="metodo" value="boleto">
+                        <label for="boleto">📄 Boleto Bancário (Pendente)</label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-checkout">Finalizar Compra</button>
+                <a href="/carrinho" class="btn-voltar">← Voltar ao Carrinho</a>
+            </form>
+        </div>
+
+        <div class="checkout-resumo">
+            <div class="resumo-titulo">Resumo do Pedido</div>
+
+            <% if (carrinho && carrinho.length > 0) { %>
+                <% carrinho.forEach(function(item) { %>
+                    <div class="resumo-item">
+                        <div class="resumo-item-nome">
+                            <%= item.nomeProduto %> x<%= item.quantidade %>
+                        </div>
+                        <div class="resumo-item-valor">
+                            R$ <%= item.subtotal.toFixed(2) %>
+                        </div>
+                    </div>
+                <% }) %>
+
+                <div style="margin: 15px 0; padding: 15px 0; border-top: 1px solid #ddd;">
+                    <div class="resumo-item">
+                        <span>Subtotal:</span>
+                        <span>R$ <%= total.toFixed(2) %></span>
+                    </div>
+                    <div class="resumo-item">
+                        <span>Frete:</span>
+                        <span>R$ 0,00</span>
+                    </div>
+                </div>
+
+                <div class="resumo-total">
+                    <span>TOTAL A PAGAR:</span>
+                    <span>R$ <%= total.toFixed(2) %></span>
+                </div>
+            <% } %>
+        </div>
+    </main>
+
+    <script>
+        document.getElementById('formCheckout').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData(e.target);
+            const dados = Object.fromEntries(formData);
+
+            try {
+                const response = await fetch('/checkout', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(dados)
+                });
+
+                const resultado = await response.json();
+
+                if (resultado.sucesso) {
+                    // Redirecionar para confirmação
+                    window.location.href = `/confirmacao/${resultado.pedidoId}`;
+                } else {
+                    alert('Erro: ' + resultado.erro);
+                }
+            } catch (erro) {
+                console.error('Erro:', erro);
+                alert('Erro ao processar o pedido');
+            }
+        });
+    </script>
+</body>
+</html>

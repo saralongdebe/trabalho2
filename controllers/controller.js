@@ -4,6 +4,7 @@
 
 import Produto from '../models/Produto.js';
 import Usuario from '../models/Usuario.js';
+import Pedido from '../models/Pedido.js';
 import upload from '../config/multer.js';
 import fs from 'fs';
 import path from 'path';
@@ -204,6 +205,210 @@ export async function deletausuario(req, res) {
     } catch (err) {
         console.error('Erro ao excluir usuario id=', id, err);
         res.redirect('/admin/usuario/lstusuario');
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// FUNÇÕES DO CARRINHO DE COMPRAS
+// ═══════════════════════════════════════════════════════════════
+
+export async function adicionarAoCarrinho(req, res) {
+    try {
+        const { id } = req.params;
+        const { quantidade } = req.body;
+        const qtd = parseInt(quantidade) || 1;
+
+        if (qtd < 1) return res.status(400).json({ erro: 'Quantidade inválida' });
+
+        // Inicializar carrinho na sessão se não existir
+        if (!req.session.carrinho) {
+            req.session.carrinho = [];
+        }
+
+        // Buscar produto no banco
+        const produto = await Produto.findById(id);
+        if (!produto) {
+            return res.status(404).json({ erro: 'Produto não encontrado' });
+        }
+
+        // Verificar se produto já está no carrinho
+        const itemExistente = req.session.carrinho.find(item => item.produtoId === id);
+
+        if (itemExistente) {
+            // Se existe, aumentar quantidade
+            itemExistente.quantidade += qtd;
+            itemExistente.subtotal = itemExistente.quantidade * itemExistente.preco;
+        } else {
+            // Se não existe, adicionar novo item
+            req.session.carrinho.push({
+                produtoId: id,
+                nomeProduto: produto.nome,
+                preco: produto.preco,
+                imagem: produto.imagem,
+                quantidade: qtd,
+                subtotal: qtd * produto.preco
+            });
+        }
+
+        res.json({ 
+            sucesso: true, 
+            mensagem: 'Produto adicionado ao carrinho',
+            totalItens: req.session.carrinho.length 
+        });
+    } catch (err) {
+        console.error('Erro ao adicionar ao carrinho:', err);
+        res.status(500).json({ erro: 'Erro ao adicionar ao carrinho' });
+    }
+}
+
+export async function verCarrinho(req, res) {
+    try {
+        const carrinho = req.session.carrinho || [];
+        
+        // Calcular total
+        const total = carrinho.reduce((sum, item) => sum + item.subtotal, 0);
+        
+        res.render('site/carrinho', { 
+            carrinho, 
+            total,
+            totalItens: carrinho.length 
+        });
+    } catch (err) {
+        console.error('Erro ao ver carrinho:', err);
+        res.redirect('/');
+    }
+}
+
+export async function removerDoCarrinho(req, res) {
+    try {
+        const { id } = req.params;
+        
+        if (!req.session.carrinho) {
+            return res.status(400).json({ erro: 'Carrinho vazio' });
+        }
+
+        // Remover item do carrinho
+        req.session.carrinho = req.session.carrinho.filter(item => item.produtoId !== id);
+
+        res.json({ 
+            sucesso: true, 
+            mensagem: 'Produto removido do carrinho',
+            totalItens: req.session.carrinho.length 
+        });
+    } catch (err) {
+        console.error('Erro ao remover do carrinho:', err);
+        res.status(500).json({ erro: 'Erro ao remover do carrinho' });
+    }
+}
+
+export async function limparCarrinho(req, res) {
+    try {
+        req.session.carrinho = [];
+        res.json({ sucesso: true, mensagem: 'Carrinho limpo' });
+    } catch (err) {
+        console.error('Erro ao limpar carrinho:', err);
+        res.status(500).json({ erro: 'Erro ao limpar carrinho' });
+    }
+}
+
+export async function abrirCheckout(req, res) {
+    try {
+        const carrinho = req.session.carrinho || [];
+        
+        if (carrinho.length === 0) {
+            return res.redirect('/carrinho');
+        }
+
+        const total = carrinho.reduce((sum, item) => sum + item.subtotal, 0);
+        
+        res.render('site/checkout', { 
+            carrinho, 
+            total,
+            totalItens: carrinho.length 
+        });
+    } catch (err) {
+        console.error('Erro ao abrir checkout:', err);
+        res.redirect('/carrinho');
+    }
+}
+
+export async function processarCheckout(req, res) {
+    try {
+        const carrinho = req.session.carrinho || [];
+        
+        if (carrinho.length === 0) {
+            return res.status(400).json({ erro: 'Carrinho vazio' });
+        }
+
+        const { nome, email, telefone, endereco, cidade, cep, metodo } = req.body;
+
+        // Validação
+        if (!nome || !email || !endereco || !metodo) {
+            return res.status(400).json({ erro: 'Preencha todos os campos obrigatórios' });
+        }
+
+        // Calcular total
+        const total = carrinho.reduce((sum, item) => sum + item.subtotal, 0);
+
+        // Criar pedido
+        const pedido = await Pedido.create({
+            cliente: {
+                nome,
+                email,
+                telefone,
+                endereco,
+                cidade,
+                cep
+            },
+            itens: carrinho,
+            total,
+            pagamento: {
+                metodo,
+                status: 'pendente'
+            },
+            status: 'pendente'
+        });
+
+        // Simular aprovação de pagamento (em produção, usar Stripe/PayPal)
+        if (metodo === 'pix' || metodo === 'boleto') {
+            pedido.pagamento.status = 'pendente';
+        } else if (metodo === 'cartao') {
+            // Simular aprovação automática para teste
+            pedido.pagamento.status = 'aprovado';
+            pedido.status = 'confirmado';
+        }
+
+        await pedido.save();
+
+        // Limpar carrinho
+        req.session.carrinho = [];
+
+        res.json({ 
+            sucesso: true, 
+            mensagem: 'Pedido criado com sucesso',
+            pedidoId: pedido._id
+        });
+    } catch (err) {
+        console.error('Erro ao processar checkout:', err);
+        res.status(500).json({ erro: 'Erro ao processar pedido' });
+    }
+}
+
+export async function confirmacaoCompra(req, res) {
+    try {
+        const { id } = req.params;
+        
+        // Buscar pedido no banco
+        const pedido = await Pedido.findById(id);
+        
+        if (!pedido) {
+            return res.redirect('/');
+        }
+
+        res.render('site/confirmacao', { pedido });
+    } catch (err) {
+        console.error('Erro ao buscar confirmação:', err);
+        res.redirect('/');
     }
 }
 

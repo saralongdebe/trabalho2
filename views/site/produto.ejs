@@ -5,6 +5,130 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title><%= produto.nome %> - Supermercado</title>
     <link rel="stylesheet" href="/css/style.css" />
+    <style>
+        .produto-detalhe {
+            max-width: 1000px;
+            margin: 40px auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 20px;
+        }
+
+        .produto-detalhe img {
+            width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .produto-info h1 {
+            font-size: 28px;
+            color: #333;
+            margin: 20px 0;
+        }
+
+        .categoria {
+            display: inline-block;
+            background: #007bff;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+
+        .produto-info p {
+            font-size: 16px;
+            color: #666;
+            margin: 10px 0;
+        }
+
+        .preco-destaque {
+            font-size: 32px;
+            color: #28a745;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .adicionar-carrinho {
+            display: flex;
+            gap: 10px;
+            margin: 30px 0;
+        }
+
+        .quantidade-input {
+            width: 80px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        .btn-adicionar {
+            flex: 1;
+            padding: 15px 20px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-adicionar:hover {
+            background: #218838;
+        }
+
+        .btn-adicionar.enviando {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+
+        .opcoes {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .opcoes a {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            border-radius: 4px;
+        }
+
+        .botao {
+            background: #007bff;
+            color: white !important;
+            text-decoration: none;
+        }
+
+        .botao:hover {
+            background: #0056b3;
+        }
+
+        .estoque-status {
+            padding: 10px;
+            border-radius: 4px;
+            margin: 15px 0;
+        }
+
+        .em-estoque {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .fora-estoque {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        @media (max-width: 768px) {
+            .produto-detalhe {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body>
     <header class="site-header">
@@ -13,6 +137,7 @@
             <a href="/">Home</a>
             <a href="/produtos">Produtos</a>
             <a href="/admin">Admin</a>
+            <a href="/carrinho">🛒 Carrinho</a>
         </nav>
     </header>
 
@@ -26,16 +151,78 @@
         </div>
         <div class="produto-info">
             <h1><%= produto.nome %></h1>
-            <div class="categoria">Categoria: <%= produto.categoria %></div>
-            <p><strong>Preço:</strong> R$ <%= (produto.preco || 0).toFixed(2) %></p>
-            <p><strong>Quantidade em estoque:</strong> <%= produto.qtdproduto %></p>
-            <p><strong>Validade:</strong> <%= produto.validade ? new Date(produto.validade).toLocaleDateString() : 'N/A' %></p>
+            <div class="categoria"><%= produto.categoria %></div>
+            
+            <div class="preco-destaque">R$ <%= (produto.preco || 0).toFixed(2) %></div>
+
+            <% if (produto.qtdproduto > 0) { %>
+                <div class="estoque-status em-estoque">
+                    ✓ Em estoque (<%= produto.qtdproduto %> un.)
+                </div>
+            <% } else { %>
+                <div class="estoque-status fora-estoque">
+                    ✗ Fora de estoque
+                </div>
+            <% } %>
+
+            <p><strong>Descrição:</strong></p>
+            <p><%= produto.descricao || 'Sem descrição' %></p>
+
+            <% if (produto.qtdproduto > 0) { %>
+                <div class="adicionar-carrinho">
+                    <input type="number" id="quantidade" class="quantidade-input" value="1" min="1" max="<%= produto.qtdproduto %>">
+                    <button class="btn-adicionar" onclick="adicionarAoCarrinho()">
+                        🛒 Adicionar ao Carrinho
+                    </button>
+                </div>
+            <% } %>
+
             <hr />
-            <p><%= produto.descricao %></p>
+
             <div class="opcoes">
-                <a class="botao" href="/produtos">Voltar</a>
+                <a class="botao" href="/produtos">← Voltar aos Produtos</a>
+                <a class="botao" href="/carrinho">🛒 Ver Carrinho</a>
             </div>
         </div>
     </main>
+
+    <script>
+        function adicionarAoCarrinho() {
+            const quantidade = document.getElementById('quantidade').value;
+            const btn = document.querySelector('.btn-adicionar');
+            
+            btn.classList.add('enviando');
+            btn.textContent = 'Adicionando...';
+
+            fetch('/carrinho/adicionar/<%= produto._id %>', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ quantidade })
+            })
+            .then(r => r.json())
+            .then(d => {
+                if (d.sucesso) {
+                    alert(d.mensagem);
+                    btn.textContent = '✓ Adicionado!';
+                    setTimeout(() => {
+                        btn.classList.remove('enviando');
+                        btn.textContent = '🛒 Adicionar ao Carrinho';
+                    }, 2000);
+                } else {
+                    alert('Erro: ' + d.erro);
+                    btn.classList.remove('enviando');
+                    btn.textContent = '🛒 Adicionar ao Carrinho';
+                }
+            })
+            .catch(e => {
+                console.error(e);
+                alert('Erro ao adicionar ao carrinho');
+                btn.classList.remove('enviando');
+                btn.textContent = '🛒 Adicionar ao Carrinho';
+            });
+        }
+    </script>
 </body>
 </html>
