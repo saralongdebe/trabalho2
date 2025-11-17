@@ -4,10 +4,7 @@ import mongoose from 'mongoose';
 const mongoDB = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/supermercado';
 const db = mongoose.connection;
 
-mongoose.connect(mongoDB, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-})
+mongoose.connect(mongoDB)
   .then(() => console.log('MongoDB conectado!'))
   .catch(err => console.error('Erro de conexão:', err));
 
