@@ -18,7 +18,8 @@
     </header>
 
     <main>
-        <h1>Produtos</h1>
+        <h1>🛍️ Nossos Produtos</h1>
+        <p style="color: #7f8c8d; margin-bottom: 20px;">Explore nossa seleção completa de produtos frescos e qualidade garantida</p>
 
         <form class="search-bar" action="/produtos" method="get">
             <input type="text" name="q" placeholder="Buscar por nome..." value="<%= typeof q !== 'undefined' ? q : '' %>">
@@ -33,10 +34,13 @@
                             <% if (p.imagem) { %>
                                 <img src="/uploads/<%= p.imagem %>" alt="<%= p.nome %>">
                             <% } else { %>
-                                <img src="/css/placeholder.png" alt="sem imagem">
+                                <img src="/css/placeholder.svg" alt="sem imagem">
                             <% } %>
                         </a>
                         <div class="categoria"><%= p.categoria %></div>
+                        <% if (p.validadeFormatted) { %>
+                            <div style="font-size:12px;color:#7f8c8d;margin:8px 15px;">Validade: <%= p.validadeFormatted %></div>
+                        <% } %>
                         <h3><a href="/produtos/<%= p._id %>"><%= p.nome %></a></h3>
                         <p class="price">R$ <%= (p.preco || 0).toFixed(2) %></p>
                         <div class="product-actions">
@@ -78,5 +82,40 @@
             });
         }
     </script>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>🏪 Sobre Nós</h3>
+                <p>Supermercado Dia a Dia oferece os melhores produtos frescos e ofertas imperdíveis para sua família.</p>
+            </div>
+            <div class="footer-section">
+                <h3>📞 Contato</h3>
+                <ul>
+                    <li>📱 <a href="https://wa.me/5553999562619?text=quero%20comprar%20produtos" target="_blank" rel="noopener noreferrer">Fale conosco</a></li>
+                    <li>📧 saravitoria4@gmail.com</li>
+                    <li>🏢 Rua Morgado Rosa, 3291 - Bagé</li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>🔗 Links</h3>
+                <ul>
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/produtos">Produtos</a></li>
+                    <li><a href="/carrinho">Carrinho</a></li>
+                    <li><a href="/admin">Admin</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>💳 Pagamento</h3>
+                <p>✅ Cartão de Crédito</p>
+                <p>✅ PIX</p>
+                <p>✅ Boleto Bancário</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 Supermercado Dia a Dia. Todos os direitos reservados.</p>
+        </div>
+    </footer>
 </body>
 </html>

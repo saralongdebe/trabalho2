@@ -165,6 +165,10 @@
                 </div>
             <% } %>
 
+            <% if (produto.validadeFormatted) { %>
+                <p style="margin-top:10px;color:#7f8c8d">Validade: <strong><%= produto.validadeFormatted %></strong></p>
+            <% } %>
+
             <p><strong>Descrição:</strong></p>
             <p><%= produto.descricao || 'Sem descrição' %></p>
 

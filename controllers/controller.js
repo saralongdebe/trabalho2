@@ -8,14 +8,22 @@ import Pedido from '../models/Pedido.js';
 import upload from '../config/multer.js';
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
+import { dirname } from 'path';
 export async function home(req,res){
     res.render('admin/index')
 }
 
-// --- rotas do site público ---
+
 export async function siteHome(req, res) {
     try {
-        const produtos = await Produto.find({}).sort({ _id: -1 }).limit(12).catch(() => []);
+        let produtos = await Produto.find({}).sort({ _id: -1 }).limit(12).catch(() => []);
+        // Formata validade para horário local (pt-BR). Usa timezone de São Paulo.
+        produtos = produtos.map(p => {
+            const obj = p.toObject();
+            obj.validadeFormatted = obj.validade ? new Date(obj.validade).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : null;
+            return obj;
+        });
         res.render('site/home', { produtos });
     } catch (err) {
         console.error('Erro siteHome', err);
@@ -27,7 +35,12 @@ export async function siteListProdutos(req, res) {
     try {
         const q = req.query.q || '';
         const filtro = q ? { nome: new RegExp(q, 'i') } : {};
-        const produtos = await Produto.find(filtro).catch(() => []);
+        let produtos = await Produto.find(filtro).catch(() => []);
+        produtos = produtos.map(p => {
+            const obj = p.toObject();
+            obj.validadeFormatted = obj.validade ? new Date(obj.validade).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : null;
+            return obj;
+        });
         res.render('site/produtos', { produtos, q });
     } catch (err) {
         console.error('Erro siteListProdutos', err);
@@ -38,8 +51,10 @@ export async function siteListProdutos(req, res) {
 export async function siteProduto(req, res) {
     const id = req.params.id;
     try {
-        const produto = await Produto.findById(id).catch(() => null);
+        const produtoDoc = await Produto.findById(id).catch(() => null);
+        const produto = produtoDoc ? produtoDoc.toObject() : null;
         if (!produto) return res.redirect('/');
+        produto.validadeFormatted = produto.validade ? new Date(produto.validade).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : null;
         res.render('site/produto', { produto });
     } catch (err) {
         console.error('Erro siteProduto', err);
@@ -161,7 +176,12 @@ export async function edtproduto(req, res){
 }
 
 export async function listarproduto(req, res) {
-    const resultado2 = await Produto.find({}).catch(function(err){console.log(err)});
+    let resultado2 = await Produto.find({}).catch(function(err){console.log(err); return []});
+    resultado2 = resultado2.map(p => {
+        const obj = p.toObject();
+        obj.validadeFormatted = obj.validade ? new Date(obj.validade).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : null;
+        return obj;
+    });
     res.render('admin/produto/lstproduto',{Produto: resultado2});
 }
 
@@ -181,7 +201,11 @@ export async function deletaproduto(req, res) {
         if (!produto) return res.redirect('/admin/produto/lstproduto');
         // remove imagem do disco se existir
         if (produto.imagem) {
-            const imgPath = path.join(process.cwd(), 'public', 'uploads', produto.imagem);
+            // Resolve caminho absoluto da imagem com base neste arquivo (controllers)
+            const __filename = fileURLToPath(import.meta.url);
+            const __dirname = dirname(__filename);
+            // controllers está em /controllers, então sobir 1 nível para raiz do projeto
+            const imgPath = path.join(__dirname, '..', 'public', 'uploads', produto.imagem);
             fs.unlink(imgPath, (err) => {
                 if (err) console.warn('Erro ao excluir imagem:', err.message);
             });
@@ -347,11 +371,26 @@ export async function processarCheckout(req, res) {
             return res.status(400).json({ erro: 'Preencha todos os campos obrigatórios' });
         }
 
-        // Calcular total
-        const total = carrinho.reduce((sum, item) => sum + item.subtotal, 0);
+        // Calcular total (garante que sejam números)
+        const total = carrinho.reduce((sum, item) => sum + Number(item.subtotal || 0), 0);
 
-        // Criar pedido
+        // Gera número único do pedido (ex: PED-<timestamp>-<rand>)
+        const numero = `PED-${Date.now()}-${Math.floor(Math.random() * 9000 + 1000)}`;
+
+        // Verifica disponibilidade de estoque para cada item (antes de criar pedido)
+        for (const item of carrinho) {
+            const produtoDB = await Produto.findById(item.produtoId).catch(() => null);
+            if (!produtoDB) {
+                return res.status(400).json({ erro: `Produto não encontrado: ${item.nomeProduto || item.produtoId}` });
+            }
+            if (produtoDB.qtdproduto < (item.quantidade || 0)) {
+                return res.status(400).json({ erro: `Estoque insuficiente para ${produtoDB.nome}. Disponível: ${produtoDB.qtdproduto}, solicitado: ${item.quantidade}` });
+            }
+        }
+
+        // Criar pedido com campos exigidos pelo schema
         const pedido = await Pedido.create({
+            numero,
             cliente: {
                 nome,
                 email,
@@ -361,7 +400,10 @@ export async function processarCheckout(req, res) {
                 cep
             },
             itens: carrinho,
-            total,
+            subtotal: total,
+            frete: 0,
+            desconto: 0,
+            total: total,
             pagamento: {
                 metodo,
                 status: 'pendente'
@@ -378,7 +420,22 @@ export async function processarCheckout(req, res) {
             pedido.status = 'confirmado';
         }
 
+
         await pedido.save();
+
+        // Ao confirmar o pedido, reduz o estoque dos produtos
+        for (const item of carrinho) {
+            try {
+                const updatedProd = await Produto.findByIdAndUpdate(
+                    item.produtoId,
+                    { $inc: { qtdproduto: -(Number(item.quantidade) || 0) } },
+                    { new: true }
+                );
+                console.log('Estoque atualizado para', item.nomeProduto, item.produtoId, '->', updatedProd ? updatedProd.qtdproduto : 'NULO');
+            } catch (err) {
+                console.warn('Falha ao atualizar estoque para', item.produtoId, err.message);
+            }
+        }
 
         // Limpar carrinho
         req.session.carrinho = [];
